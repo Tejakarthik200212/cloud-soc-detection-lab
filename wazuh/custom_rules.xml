@@ -1,0 +1,45 @@
+<!--
+  Custom Wazuh detection rules for this project.
+  On the Wazuh manager VM, add this content to:
+    /var/ossec/etc/rules/local_rules.xml
+  Then restart the manager:
+    sudo systemctl restart wazuh-manager
+  See docs/phase-6.md for exact steps.
+-->
+<group name="local,soc-project,">
+
+  <!-- SSH brute force: fires when 6+ failed SSH logins happen from the
+       same source in a short window. Built on top of Wazuh's default
+       sshd rule IDs (5716 = failed password). -->
+  <rule id="100010" level="10" frequency="6" timeframe="120">
+    <if_matched_sid>5716</if_matched_sid>
+    <same_source_ip />
+    <description>SOC-PROJECT: Possible SSH brute force attack - 6+ failed logins in 2 minutes from same source IP</description>
+    <mitre>
+      <id>T1110</id>
+    </mitre>
+    <group>authentication_failures,</group>
+  </rule>
+
+  <!-- Successful login immediately after a burst of failures = likely
+       the brute force succeeded -->
+  <rule id="100011" level="12">
+    <if_matched_sid>100010</if_matched_sid>
+    <if_sid>5715</if_sid>
+    <description>SOC-PROJECT: Successful SSH login following a suspected brute force burst - possible compromise</description>
+    <mitre>
+      <id>T1110</id>
+    </mitre>
+  </rule>
+
+  <!-- Port scan detection (requires NSG Flow Log / Traffic Analytics
+       correlation, or Suricata if added later - see docs/phase-6.md notes) -->
+  <rule id="100020" level="8">
+    <if_group>recon</if_group>
+    <description>SOC-PROJECT: Reconnaissance / port-scan activity detected</description>
+    <mitre>
+      <id>T1046</id>
+    </mitre>
+  </rule>
+
+</group>

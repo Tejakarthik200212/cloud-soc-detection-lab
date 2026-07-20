@@ -1,0 +1,8 @@
+soc-project-key
+terraform.tfvars
+.terraform/
+terraform.tfstate
+terraform.tfstate.backup
+*.log
+terraform.tfstate.*
+terraform/variables.tf
